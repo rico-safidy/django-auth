@@ -1,4 +1,7 @@
-from django.test import TestCase
+import re
+
+from django.core import mail
+from django.test import TestCase, override_settings
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 from .forms import RegisterForm, LoginForm
@@ -96,3 +99,61 @@ class LogoutViewTest(TestCase):
         response = csrf_client.post(reverse("logout"))
 
         self.assertEqual(response.status_code, 403)
+
+
+@override_settings(
+    MAILERS={
+        "default": {
+            "BACKEND": "django.core.mail.backends.locmem.EmailBackend",
+        },
+    }
+)
+class PasswordResetFlowTest(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            email="reset@example.com",
+            username="reset_test",
+            password="OldStrongPassword123",
+        )
+
+    def test_user_can_reset_password_from_email_link(self):
+        response = self.client.post(
+            reverse("password_reset"),
+            {"email": self.user.email},
+        )
+
+        self.assertRedirects(response, reverse("password_reset_done"))
+        self.assertEqual(len(mail.outbox), 1)
+
+        reset_link = re.search(
+            r"http://testserver(?P<path>/reset/[^\s]+)",
+            mail.outbox[0].body,
+        )
+        self.assertIsNotNone(reset_link)
+        reset_path = reset_link.group("path")
+
+        response = self.client.get(reset_path, follow=True)
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["validlink"])
+        reset_path = response.request["PATH_INFO"]
+
+        response = self.client.post(
+            reset_path,
+            {
+                "new_password1": "NewVeryStrongPassword456!",
+                "new_password2": "NewVeryStrongPassword456!",
+            },
+        )
+
+        self.assertRedirects(response, reverse("password_reset_complete"))
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password("NewVeryStrongPassword456!"))
+
+    def test_unknown_email_does_not_disclose_account_existence(self):
+        response = self.client.post(
+            reverse("password_reset"),
+            {"email": "missing@example.com"},
+        )
+
+        self.assertRedirects(response, reverse("password_reset_done"))
+        self.assertEqual(len(mail.outbox), 0)

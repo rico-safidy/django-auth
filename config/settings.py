@@ -138,6 +138,18 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 
 MAILERS = {
     "default": {
-        "BACKEND": "django.core.mail.backends.console.EmailBackend",
+        "BACKEND": os.getenv(
+            "EMAIL_BACKEND", "django.core.mail.backends.smtp.EmailBackend"
+        ),
+        "OPTIONS": {
+            "host": os.getenv("EMAIL_HOST", "127.0.0.1"),
+            "port": int(os.getenv("EMAIL_PORT", "1025")),
+            "username": os.getenv("EMAIL_HOST_USER", ""),
+            "password": os.getenv("EMAIL_HOST_PASSWORD", ""),
+            "use_tls": os.getenv("EMAIL_USE_TLS", "False").lower() == "true",
+            "use_ssl": os.getenv("EMAIL_USE_SSL", "False").lower() == "true",
+        },
     },
 }
+
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "webmaster@localhost")
