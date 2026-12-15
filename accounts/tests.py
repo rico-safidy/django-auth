@@ -1,5 +1,6 @@
 from django.test import TestCase
 from django.contrib.auth import get_user_model
+from django.urls import reverse
 from .forms import RegisterForm, LoginForm
 
 User = get_user_model()
@@ -65,3 +66,33 @@ class LoginFormTest(TestCase):
 
         form = LoginForm(data=data)
         self.assertFalse(form.is_valid())
+
+
+class LogoutViewTest(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            email="logout@example.com",
+            username="logout_test",
+            password="StrongPassword123",
+        )
+
+    def test_logout_requires_post(self):
+        response = self.client.get(reverse("logout"))
+
+        self.assertEqual(response.status_code, 405)
+
+    def test_post_logs_out_authenticated_user(self):
+        self.client.force_login(self.user)
+
+        response = self.client.post(reverse("logout"))
+
+        self.assertRedirects(response, reverse("home"))
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_logout_requires_csrf_token(self):
+        csrf_client = self.client_class(enforce_csrf_checks=True)
+        csrf_client.force_login(self.user)
+
+        response = csrf_client.post(reverse("logout"))
+
+        self.assertEqual(response.status_code, 403)
