@@ -1,5 +1,6 @@
 from django.shortcuts import render, redirect
-from django.contrib.auth import login
+from django.contrib.auth import login, logout
+from django.views.decorators.http import require_POST
 from .forms import RegisterForm, LoginForm
 
 
@@ -28,8 +29,14 @@ def login_view(request):
             user = form.user
             login(request, user)
 
-            return redirect("profile")
+            return redirect("home")
     else:
         form = LoginForm()
 
     return render(request, "accounts/login.html", {"form": form})
+
+
+@require_POST
+def logout_view(request):
+    logout(request)
+    return redirect("home")
