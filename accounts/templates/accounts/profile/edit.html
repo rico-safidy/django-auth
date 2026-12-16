@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit my profile{% endblock %}
+
+{% block content %}
+<main class="mx-auto max-w-2xl px-4 py-10">
+  <h1 class="mb-6 text-3xl font-bold">Edit my profile</h1>
+
+  <form method="post" enctype="multipart/form-data" class="space-y-5">
+    {% csrf_token %}
+
+    {% for field in user_form %}
+    <div class="form-control">
+      <label class="label" for="{{ field.id_for_label }}"><span class="label-text">{{ field.label }}</span></label>
+      {{ field }}
+      {% for error in field.errors %}<p class="mt-1 text-sm text-error">{{ error }}</p>{% endfor %}
+    </div>
+    {% endfor %}
+
+    {% for field in profile_form %}
+    <div class="form-control">
+      <label class="label" for="{{ field.id_for_label }}"><span class="label-text">{{ field.label }}</span></label>
+      {% if field.name == 'avatar' and field.value %}
+      <img src="{{ field.value.url }}" alt="Avatar actuel" class="mb-3 h-24 w-24 rounded-full object-cover">
+      {% endif %}
+      {{ field }}
+      {% for error in field.errors %}<p class="mt-1 text-sm text-error">{{ error }}</p>{% endfor %}
+    </div>
+    {% endfor %}
+
+    {% for error in user_form.non_field_errors %}<p class="text-sm text-error">{{ error }}</p>{% endfor %}
+    {% for error in profile_form.non_field_errors %}<p class="text-sm text-error">{{ error }}</p>{% endfor %}
+
+    <button type="submit" class="btn btn-primary">Save</button>
+  </form>
+</main>
+{% endblock %}

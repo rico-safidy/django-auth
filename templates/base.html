@@ -10,36 +10,53 @@
   </head>
   <body>
     <div class="navbar bg-slate-100">
-        <div class="flex-1">
-            <a href="{% url 'home' %}" class="btn btn-ghost text-xl">Django Auth</a>
-        </div>
-        <div class="flex-none">
-            <ul class="menu menu-horizontal px-1">
-                <li><a href="{% url 'home' %}">Home</a></li>
-                {% if user.is_authenticated %}
-                {% else %}
-                <li><a href="{% url 'login' %}">Login</a></li>
-                <li><a href="{% url 'register' %}">Register</a></li>
-                {% endif %}
-            </ul>
-            {% if user.is_authenticated %}
-            <div class="dropdown dropdown-end">
-                <div tabindex="0" role="button" class="btn btn-ghost btn-circle avatar">
-                    <div class="w-10 rounded-full">
-                        <img src="{% static "images/profile-women-2.jpeg" %}" alt="profile">
-                    </div>
-                </div>
-                <ul tabindex="-1" class="menu dropdown-content bg-slate-100 z-1 mt-3 w-52 p2 shadow">
-                    <li><a href="">Profile</a></li>
-                    <li><a href="">Settings</a></li>
-                    <form method="post" action="{% url 'logout' %}">
-                        {% csrf_token %}
-                        <button type="submit" class="w-full btn btn-soft btn-error flex justify-start">Logout</button>
-                    </form>
-                </ul>
+      <div class="flex-1">
+        <a href="{% url 'home' %}" class="btn btn-ghost text-xl">Django Auth</a>
+      </div>
+      <div class="flex-none">
+        <ul class="menu menu-horizontal px-1">
+          <li><a href="{% url 'home' %}">Home</a></li>
+          {% if user.is_authenticated %} {% else %}
+          <li><a href="{% url 'login' %}">Login</a></li>
+          <li><a href="{% url 'register' %}">Register</a></li>
+          {% endif %}
+        </ul>
+        {% if user.is_authenticated %}
+        <div class="dropdown dropdown-end">
+          <div
+            tabindex="0"
+            role="button"
+            class="btn btn-ghost btn-circle avatar"
+          >
+            <div class="w-10 rounded-full flex justify-center items-center bg-slate-200">
+              {% if user.profile.avatar %}
+              <img src="{{ user.profile.avatar.url }}" alt="Profile avatar" />
+              {% else %}
+              <h2 class="text-xl font-semibold uppercase">
+                {{ user.first_name|first }}{{ user.last_name|first }}
+              </h2>
+              {% endif %}
             </div>
-            {% endif %}
+          </div>
+          <ul
+            tabindex="-1"
+            class="menu dropdown-content bg-slate-100 z-1 mt-3 w-52 p2 shadow"
+          >
+            <li><a href="{% url 'profile_edit' %}">Profile</a></li>
+            <li><a href="">Settings</a></li>
+            <form method="post" action="{% url 'logout' %}">
+              {% csrf_token %}
+              <button
+                type="submit"
+                class="w-full btn btn-soft btn-error flex justify-start"
+              >
+                Logout
+              </button>
+            </form>
+          </ul>
         </div>
+        {% endif %}
+      </div>
     </div>
 
     {% block content %} {% endblock %}
