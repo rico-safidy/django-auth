@@ -1,6 +1,7 @@
 from django import forms
 from django.contrib.auth import get_user_model, authenticate
 from django.contrib.auth.forms import PasswordResetForm, SetPasswordForm, UserCreationForm
+from .models import Profile
 
 User = get_user_model()
 
@@ -46,6 +47,28 @@ class LoginForm(forms.Form):
                 raise forms.ValidationError("Wrong email or password.")
 
         return cleaned_data
+
+
+class ProfileUserForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ("first_name", "last_name", "username")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs["class"] = "input input-bordered w-full"
+
+
+class ProfileDetailsForm(forms.ModelForm):
+    class Meta:
+        model = Profile
+        fields = ("avatar", "bio")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["avatar"].widget.attrs["class"] = "file-input file-input-bordered w-full"
+        self.fields["bio"].widget.attrs["class"] = "textarea textarea-bordered w-full"
 
 
 class StyledPasswordResetForm(PasswordResetForm):
