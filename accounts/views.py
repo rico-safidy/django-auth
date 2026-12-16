@@ -1,8 +1,8 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import login, logout
-from django.contrib.auth.decorators import user_passes_test
+from django.contrib.auth.decorators import login_required, user_passes_test
 from django.views.decorators.http import require_POST
-from .forms import RegisterForm, LoginForm
+from .forms import LoginForm, ProfileDetailsForm, ProfileUserForm, RegisterForm
 
 anonymous_required = user_passes_test(
     lambda user: not user.is_authenticated,
@@ -13,6 +13,28 @@ anonymous_required = user_passes_test(
 
 def home(request):
     return render(request, "accounts/index.html")
+
+
+@login_required
+def profile_edit_view(request):
+    if request.method == "POST":
+        user_form = ProfileUserForm(request.POST, instance=request.user)
+        profile_form = ProfileDetailsForm(
+            request.POST, request.FILES, instance=request.user.profile
+        )
+        if user_form.is_valid() and profile_form.is_valid():
+            user_form.save()
+            profile_form.save()
+            return redirect("profile_edit")
+    else:
+        user_form = ProfileUserForm(instance=request.user)
+        profile_form = ProfileDetailsForm(instance=request.user.profile)
+
+    return render(
+        request,
+        "accounts/profile/edit.html",
+        {"user_form": user_form, "profile_form": profile_form},
+    )
 
 
 @anonymous_required
