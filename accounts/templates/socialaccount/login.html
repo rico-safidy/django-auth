@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+
+{% block title %}Sign in with {{ provider.name }}{% endblock %}
+
+{% block content %}
+<main class="flex justify-center px-4 py-16">
+  <section class="card w-full max-w-lg bg-slate-100 shadow-xl">
+    <div class="card-body items-center text-center">
+      <h1 class="card-title text-2xl">Continue with {{ provider.name }}</h1>
+      <p>You will be redirected to {{ provider.name }} to sign in.</p>
+      <form method="post" class="mt-4 w-full">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary w-full">Continue</button>
+      </form>
+    </div>
+  </section>
+</main>
+{% endblock %}
